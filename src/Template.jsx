@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import TemplateSimple from './TemplateSimple.jsx'
 import TemplateSpanishSimple from './TemplateSpanishSimple.jsx'
+import TemplateSpanishCompact from './TemplateSpanishCompact.jsx'
 import {useState} from 'react'
 import css from './Template.module.css'
 import AreaImages from './AreaImages.jsx'
@@ -9,7 +10,7 @@ export default function Template ({getter}) {
   const [state, setState] = useState("select")
 
   const options = [
-    "Simple (eng)", "Simple (spa)"
+    "Simple (eng)", "Simple (spa)", "Compact (spa)"
   ]
 
   const templateStyle = () =>{
@@ -21,6 +22,8 @@ export default function Template ({getter}) {
       case "Simple (spa)":
         return <TemplateSpanishSimple getter={getter}/>
 
+      case "Compact (spa)":
+        return <TemplateSpanishCompact getter={getter}/>
     }
 
   }
