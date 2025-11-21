@@ -8,16 +8,17 @@ import phone from './assets/phone.svg'
 export default function TemplateSpanishCompact({ getter }){
 
   return <section className={css.template}>
-      <div className={css.header} >
+      <div className={getter.photo? css.header : css.headerNoPhoto} >
         {getter.photo && <img className={css.photo} src={getter.photo}/>}
-        <div className={css.nameAndTitle}>
+
+        <div className={getter.photo? css.nameAndTitle : css.nameAndTitleNoPhoto}>
           <h1>{getter.name}</h1>
-          {getter.title && <strong className={css.title}>{getter.title}</strong>}
+          {getter.title && <strong>{getter.title}</strong>}
         </div>
-      <div className={css.acercaDeMi}>
-        <h3>Acerca de mí</h3>
-        <article>{getter.profile}</article>
-      </div>
+
+        <div className={css.acercaDeMi}>
+          <article>{getter.profile}</article>
+        </div>
       </div>
 
 

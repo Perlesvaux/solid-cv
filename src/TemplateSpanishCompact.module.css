@@ -44,6 +44,7 @@
   /*height: 80vh;*/
   /*overflow-y: auto; */
 
+  --photo-height:20vw
 }
 
 
@@ -115,15 +116,15 @@
 }
 
 .photo {
-  width: 150px;   /* adjust size */
-  height: 150px;  /* keep width & height equal */
+  width: 100%;   /* adjust size */
+  height: var(--photo-height);  /* keep width & height equal */
   border-radius: 50%; /* makes it circular */
 
   /* crops nicely if not perfectly square */
-  /*object-fit: cover;  */
+  object-fit: cover;  
 
   /*  the image keeps its aspect ratio, but is resized to fit within the given dimension */
-  object-fit: contain;  
+  /*object-fit: contain;  */
   background-color: var(--color-primary);
 
 
@@ -132,12 +133,23 @@
 
 .header {
   display: grid;
-  grid-template-columns: 22% auto 22%;
+  grid-template-columns: var(--photo-height) auto var(--photo-height);
   /*display: flex;*/
   /*flex-wrap: wrap;*/
-  align-items: end;
+  align-items: center;
+  gap:2vh;
+  /*border: var(--color-primary) 2px solid;*/
+  /*border-radius: 20px;*/
+  /*padding:5px;*/
+}
+
+.headerNoPhoto {
+  display: grid;
+  grid-template-columns: auto 25vw ;
+  align-items: center;
   gap:2vh;
 }
+
 
 .nameAndTitle {
   display: flex;
@@ -147,15 +159,35 @@
 
 }
 
-.nameAndTitle h1 {
-  max-width: 500px;
+.nameAndTitleNoPhoto {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
 }
 
-.title {
-  font-size: 0.9em;
+.nameAndTitleNoPhoto h1 {
+  max-width:  500px;
+  font-size:  1.7em;
+}
+
+.nameAndTitleNoPhoto strong {
+  font-size: 1em;
   color: var(--color-primary);
   opacity: 0.75;
+}
 
+.nameAndTitle h1 {
+  max-width: 500px;
+  text-align: center;
+  font-size: 1.3em;
+}
+
+.nameAndTitle strong {
+  font-size: 0.8em;
+  color: var(--color-primary);
+  opacity: 0.75;
+  text-align: center;
 }
 
 .three {
@@ -172,18 +204,24 @@
 
 .acercaDeMi > h3 {
   color: var(--color-primary);
-  margin-top: var(--space-before);
+  /*margin-top: var(--space-before);*/
   border-bottom: 0.13em solid var(--color-primary);
-  margin-bottom: var(--space-after);
-  /*font-size: 0.8em;*/
+  /*margin-bottom: var(--space-after);*/
+  font-size: 0.8em;
+  text-align: center;
 }
 
 .acercaDeMi > article {
-  font-size: 0.9em;
+  font-size: 0.7em;
+  text-align: justify;
 }
 
 .acercaDeMi {
   /*width: 50px;*/
+  border: rgba(43,108,176,.33) 2px dashed;
+  border-radius: 5px;
+  padding: 7px;
+
 }
 
 /*.mapping > article > p > img {*/
