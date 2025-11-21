@@ -2,7 +2,7 @@
   --space-before: 1em;
   --space-after: 0.3em;
 
-  --img-size: 24px;
+  --img-size: 20px;
 
   /* Modern font stack with fallbacks */
   --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 
