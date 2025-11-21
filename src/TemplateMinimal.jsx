@@ -9,6 +9,33 @@ import phone from './assets/phone.svg'
         //<div className={getter.photo? css.nameAndTitle : css.nameAndTitleNoPhoto}>
 export default function TemplateMinimal({ getter }){
 
+  const onelinerEducation = () => {
+    //console.log(getter.education)
+    const institutions = [...new Set(getter.education.map(item => item.institution))];
+    console.log(institutions)
+
+    let result = []
+    for (let institution of institutions) {
+      let entry = getter.education.filter((element) => {
+        if (element.institution === institution){
+          return element
+        }
+      })
+
+      //console.log(entry)
+
+      result.push({ institution:institution , entries: entry});
+      console.log(result)
+      
+
+    }
+
+    return result
+  
+  }
+
+  const simplerEducation = onelinerEducation()
+
   return <section className={css.template}>
 
       <div className={`${css.header} ${getter.photo? css.withPhoto : css.withoutPhoto}`} >
@@ -68,8 +95,15 @@ export default function TemplateMinimal({ getter }){
 
     <h3>Education, Licenses and Certifications</h3>
     { 
-      getter.education.map(({institution, title, url}, indx) => <div key={indx} className={css.minMapping}>
-        <article><p> {institution}: <a href={url} target='_blank'>{title}</a></p>  </article>
+      simplerEducation.map(({institution, entries}, indx) => <div key={indx} className={css.minMapping}>
+        <article>
+          <p> {institution}: {
+            entries.map(({title, url}, indx)=> <><a key={indx} href={url} target='_blank'>{title}</a>
+              {(indx===entries.length-1)? "." : ", "}
+            </> )
+          }
+          </p>
+        </article>
       </div>)
     }
 
