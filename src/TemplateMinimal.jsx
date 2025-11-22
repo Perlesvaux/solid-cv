@@ -12,9 +12,6 @@ export default function TemplateMinimal({ getter, option, toggle }){
 
   //const  [option, setOption] = useState({isPhoto:true, isEnglish:true})
 
-  const togglePhoto = () =>   toggle({type:"switch", field: "isPhoto"})
-  const toggleEnglish = () => toggle({type:"switch", field: "isEnglish"})
-  const toggleImages = () => toggle({type:"switch", field: "isImages"})
 
   const onelinerEducation = () => {
     //console.log(getter.education)
@@ -44,10 +41,6 @@ export default function TemplateMinimal({ getter, option, toggle }){
   const simplerEducation = onelinerEducation()
 
   return <section className={css.template}>
-
-    <button className={css.switch} onClick={toggleEnglish} > {option.isEnglish ? "English" : "Español"} </button>
-    <button className={css.switch} onClick={togglePhoto} > {option.isPhoto ? "Photo" : "No photo"} </button>
-    <button className={css.switch} onClick={toggleImages} > {option.isImages ? "Images" : "No Images"} </button>
 
       <div className={`${css.header} ${option.isPhoto? css.withPhoto : css.withoutPhoto}`} >
         {option.isPhoto && <img className={css.photo} src={getter.photo}/>}
