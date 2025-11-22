@@ -30,6 +30,20 @@ import { useOptions } from './Lib.js'
 //import './App.css'
 import css from './App.module.css'
 
+
+
+import img_on from './assets/img_on.svg'
+import img_off from './assets/img_off.svg'
+import photo_on from './assets/photo_on.svg'
+import photo_off from './assets/photo_off.svg'
+import english from './assets/english.svg'
+import spanish from './assets/spanish.svg'
+
+import edu_caption_on from './assets/edu_caption_on.svg'
+import edu_caption_off from './assets/edu_caption_off.svg'
+import doc_caption_on from './assets/doc_caption_on.svg'
+import doc_caption_off from './assets/doc_caption_off.svg'
+
 export default function App() {
   //const [count, setCount] = useState(0)
   const [selection, setState] = useState("select")
@@ -120,11 +134,11 @@ export default function App() {
       <section className={css.board}>
         <div className={css.options}>
           <div className={css.btns}>
-            <button className={css.switch} onClick={toggleEnglish} > {option.isEnglish ? "English" : "Español"} </button>
-            <button className={css.switch} onClick={togglePhoto} > {option.isPhoto ? "Photo" : "No photo"} </button>
-            <button className={css.switch} onClick={toggleImages} > {option.isImages ? "Images" : "No Images"} </button>
-            <button className={css.switch} onClick={toggleEducationCaptions} > {option.isEducationCaptions ? "Edu" : "No Edu"} </button>
-            <button className={css.switch} onClick={toggleDocumentCaptions} > {option.isDocumentCaptions ? "Doc" : "No Doc"} </button>
+            <button className={css.switch} onClick={toggleEnglish} > <img src={option.isEnglish ? english : spanish}/> </button>
+            <button className={css.switch} onClick={togglePhoto} > <img src={option.isPhoto ? photo_on : photo_off}/> </button>
+            <button className={css.switch} onClick={toggleImages} > <img src={option.isImages ? img_on : img_off}/> </button>
+            <button className={css.switch} onClick={toggleEducationCaptions} > <img src={option.isEducationCaptions ? edu_caption_on : edu_caption_off}/> </button>
+            <button className={css.switch} onClick={toggleDocumentCaptions} >  <img src={option.isDocumentCaptions ? doc_caption_on : doc_caption_off}/> </button>
           </div>
           <select list="options" onChange={(e)=>setState(e.target.value)} value={selection}>
             <option value="">-- Choose a Template! --</option>
