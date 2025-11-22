@@ -50,12 +50,12 @@ export default function TemplateMinimal({ getter }){
 
 
     <h3>Contact</h3>
-    <div className={css.mapping}>
+    <div className={css.minMapping}>
       <article> <p> <img src={phone} /> Phone: <a href={`tel:${getter.phone}`} target='_blank'>{getter.phone}</a> </p> </article>
     </div>
 
-    <div className={css.mapping}>
-      <article> <p> <img src={email} /> e-mail: <a href={`mailto:${getter.email}`} target='_blank'>{getter.email}</a></p> </article>
+    <div className={css.minMapping}>
+      <article> <p> <img src={email} /> E-mail: <a href={`mailto:${getter.email}`} target='_blank'>{getter.email}</a></p> </article>
     </div>
 
     { 
@@ -98,9 +98,15 @@ export default function TemplateMinimal({ getter }){
       simplerEducation.map(({institution, entries}, indx) => <div key={indx} className={css.minMapping}>
         <article>
           <p> {institution}: {
-            entries.map(({title, url}, indx)=> <><a key={indx} href={url} target='_blank'>{title}</a>
+            entries.map(({title, url}, indx)=> <span key={indx}>
+
+              { url
+                ? <a href={url} target='_blank'>{title}</a> 
+                : <span className={css.diploma}>{title}</span>
+              }
+
               {(indx===entries.length-1)? "." : ", "}
-            </> )
+            </span> )
           }
           </p>
         </article>
