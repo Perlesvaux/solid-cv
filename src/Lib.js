@@ -391,7 +391,8 @@ const optionsBlueprint = {
   isPhoto:false,
   isEnglish:true,
   isImages:false,
-  isFigCaptions:true
+  isEducationCaptions:true,
+  isDocumentCaptions:true
 }
 
 function optionsReducer(state, action) {

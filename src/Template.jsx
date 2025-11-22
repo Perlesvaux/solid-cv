@@ -15,7 +15,8 @@ export default function Template ({getter}) {
   const togglePhoto = () =>   toggle({type:"switch", field: "isPhoto"})
   const toggleEnglish = () => toggle({type:"switch", field: "isEnglish"})
   const toggleImages = () => toggle({type:"switch", field: "isImages"})
-
+  const toggleEducationCaptions = () => toggle({type:"switch", field: "isEducationCaptions"})
+  const toggleDocumentCaptions = () => toggle({type:"switch", field: "isDocumentCaptions"})
 
   const options = [
     "Simple (eng)", "Simple (spa)", "Compact (spa)", "Minimal"
@@ -53,6 +54,8 @@ export default function Template ({getter}) {
     <button className={css.switch} onClick={toggleEnglish} > {option.isEnglish ? "English" : "Español"} </button>
     <button className={css.switch} onClick={togglePhoto} > {option.isPhoto ? "Photo" : "No photo"} </button>
     <button className={css.switch} onClick={toggleImages} > {option.isImages ? "Images" : "No Images"} </button>
+    <button className={css.switch} onClick={toggleEducationCaptions} > {option.isEducationCaptions ? "Edu" : "No Edu"} </button>
+    <button className={css.switch} onClick={toggleDocumentCaptions} > {option.isDocumentCaptions ? "Doc" : "No Doc"} </button>
 
       </div>
 

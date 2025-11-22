@@ -8,7 +8,7 @@ import email from './assets/email.svg'
 import phone from './assets/phone.svg'
 
         //<div className={getter.photo? css.nameAndTitle : css.nameAndTitleNoPhoto}>
-export default function TemplateMinimal({ getter, option, toggle }){
+export default function TemplateMinimal({ getter, option}){
 
   //const  [option, setOption] = useState({isPhoto:true, isEnglish:true})
 
@@ -42,8 +42,8 @@ export default function TemplateMinimal({ getter, option, toggle }){
 
   return <section className={css.template}>
 
-      <div className={`${css.header} ${option.isPhoto? css.withPhoto : css.withoutPhoto}`} >
-        {option.isPhoto && <img className={css.photo} src={getter.photo}/>}
+      <div className={`${css.header} ${(option.isPhoto && getter.photo)? css.withPhoto : css.withoutPhoto}`} >
+        {option.isPhoto && getter.photo && <img className={css.photo} src={getter.photo}/>}
 
         <div className={css.myself}>
           <h1>{getter.name}</h1>
@@ -144,7 +144,6 @@ export default function TemplateMinimal({ getter, option, toggle }){
 TemplateMinimal.propTypes ={
   getter: PropTypes.object.isRequired,
   option: PropTypes.object.isRequired,
-  toggle: PropTypes.func.isRequired
 }
 
 
