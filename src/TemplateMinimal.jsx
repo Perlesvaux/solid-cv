@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import {useState} from 'react'
 import {linkIcon} from './Lib.js'
 import css from './TemplateMinimal.module.css'
 //import css from './TemplateMinimal.module.css'
@@ -8,6 +9,11 @@ import phone from './assets/phone.svg'
 
         //<div className={getter.photo? css.nameAndTitle : css.nameAndTitleNoPhoto}>
 export default function TemplateMinimal({ getter }){
+
+  const  [option, setOption] = useState({isPhoto:true, isEnglish:true})
+
+  const togglePhoto = () => setOption({...option, isPhoto: !option.isPhoto})
+  const toggleEnglish = () => setOption({...option, isEnglish: !option.isEnglish})
 
   const onelinerEducation = () => {
     //console.log(getter.education)
@@ -38,8 +44,11 @@ export default function TemplateMinimal({ getter }){
 
   return <section className={css.template}>
 
-      <div className={`${css.header} ${getter.photo? css.withPhoto : css.withoutPhoto}`} >
-        {getter.photo && <img className={css.photo} src={getter.photo}/>}
+    <button className={css.switch} onClick={toggleEnglish} > {option.isEnglish ? "English" : "Español"} </button>
+    <button className={css.switch} onClick={togglePhoto} > {option.isPhoto ? "Photo" : "No photo"} </button>
+
+      <div className={`${css.header} ${option.isPhoto? css.withPhoto : css.withoutPhoto}`} >
+        {option.isPhoto && <img className={css.photo} src={getter.photo}/>}
 
         <div className={css.myself}>
           <h1>{getter.name}</h1>
@@ -49,7 +58,7 @@ export default function TemplateMinimal({ getter }){
       </div>
 
 
-    <h3>Contact</h3>
+    <h3>{option.isEnglish? "Contact":"Contacto"}</h3>
     <div className={css.minMapping}>
       <article> <p> <img src={phone} /> Phone: <a href={`tel:${getter.phone}`} target='_blank'>{getter.phone}</a> </p> </article>
     </div>
@@ -65,13 +74,13 @@ export default function TemplateMinimal({ getter }){
     }
 
 
-    <h3>Professional Summary</h3>
+    <h3>{option.isEnglish? "Professional Summary":"Acerca de mí"}</h3>
     <div >
       <article> {getter.profile}</article>
     </div>
 
 
-    <h3>Technical Skills</h3>
+    <h3>{option.isEnglish? "Technical Skills": "Habilidades"}</h3>
     { 
       getter.skills.map(({icon, skill}, indx) => <div key={indx} className={css.skills}>
         <article> <p><img src={icon} />{skill}</p> </article>
@@ -79,7 +88,7 @@ export default function TemplateMinimal({ getter }){
     }
 
 
-    {getter.experience.length>0 && <h3>Professional Experience</h3>}
+    {getter.experience.length>0 && <h3>{option.isEnglish? "Professional Experience": "Experiencia"}</h3>}
     { 
       
       getter.experience.map(({when, where, what, desc}, indx) => <div key={indx} className={css.minMapping}>
@@ -93,7 +102,7 @@ export default function TemplateMinimal({ getter }){
     }
 
 
-    <h3>Education, Licenses and Certifications</h3>
+    <h3>{option.isEnglish? "Education, Licenses and Certifications" : "Educación, Licencias y Certificaciones"}</h3>
     { 
       simplerEducation.map(({institution, entries}, indx) => <div key={indx} className={css.minMapping}>
         <article>
@@ -117,7 +126,7 @@ export default function TemplateMinimal({ getter }){
 
 
 
-    { getter.references && getter.references.length>0 && <h3>Referencias</h3>}
+    { getter.references && getter.references.length>0 && <h3>{option.isEnglish? "References":"Referencias"}</h3>}
     <div  className={css.three}>
       { 
        getter.references &&  getter.references.map(({reference, contact}, indx) => 

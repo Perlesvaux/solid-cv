@@ -46,7 +46,7 @@
   /*height: 80vh;*/
   /*overflow-y: auto; */
 
-  --photo-height:20vw
+  --photo-height:16vw
 }
 
 
@@ -150,56 +150,27 @@
 }
 
 .withPhoto {
-  grid-template-columns: var(--photo-height) auto var(--photo-height);
+  grid-template-columns: var(--photo-height) auto;
 }
 
 
-.nameAndTitle {
-  /*display: flex;*/
-  /*flex-direction: column;*/
-  /*justify-content: center;*/
-  /*align-items: center;*/
-}
 
-.myself {
-}
 
 .myself strong {
-
   color: var(--color-primary);
-
 }
 
-.nameAndTitleNoPhoto {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-
+.withPhoto .myself strong
+{
+  font-size: 15px;
 }
 
-.nameAndTitleNoPhoto h1 {
-  max-width:  500px;
-  font-size:  1.7em;
+.withPhoto .myself h1 {
+  font-size: 22px;
 }
 
-.nameAndTitleNoPhoto strong {
-  font-size: 1em;
-  color: var(--color-primary);
-  opacity: 0.75;
-}
 
-.nameAndTitle h1 {
-  max-width: 500px;
-  text-align: center;
-  font-size: 1.3em;
-}
 
-.nameAndTitle strong {
-  font-size: 0.8em;
-  color: var(--color-primary);
-  opacity: 0.75;
-  text-align: center;
-}
 
 .three {
   display: grid;
@@ -303,6 +274,9 @@
   }
   .mapping, .skills {
     break-inside: avoid;
+  }
+  button {
+    display: none;
   }
 }
 
