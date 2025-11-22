@@ -384,3 +384,34 @@ export function useDropdownHandler (value, onChange){
   return { selection, isVisible, toggle, selectIcon, dropDownRef }
 
 }
+
+
+
+const optionsBlueprint = {
+  isPhoto:false,
+  isEnglish:true,
+  isImages:false,
+  isFigCaptions:true
+}
+
+function optionsReducer(state, action) {
+  const {type, field} = action
+  switch (type){
+    // invert current value
+    case "switch":
+      return {...state, [field]:!state[field]}
+  }
+}
+
+export function useOptions(){
+  const [option,  toggle] = useReducer(optionsReducer, optionsBlueprint)
+  return {option, toggle}
+}
+
+
+
+
+
+
+
+

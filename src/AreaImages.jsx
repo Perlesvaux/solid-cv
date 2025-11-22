@@ -5,13 +5,15 @@ import css from './AreaImages.module.css'
 //import off from './assets/off.svg'
 import img_on from './assets/img_on.svg'
 import img_off from './assets/img_off.svg'
-export default function AreaImages({getter}){
-  const [visibility, setVisibility] = useState(false)
-  const toggle = () => setVisibility(()=> !visibility)
+export default function AreaImages({getter, option}){
+  //const [option.isImages, setoption.isImages] = useState(false)
+  //const toggle = () => setoption.isImages(()=> !option.isImages)
+  
+  //const toggle = () => toggle({type:"switch", field:"isImages"})
 
+    //<button onClick={toggle} className={css.toggle}> <img src={option.isImages? img_on : img_off} /> </button>
   return <>
-    <button onClick={toggle} className={css.toggle}> <img src={visibility? img_on : img_off} /> </button>
-    { visibility &&
+    { option.isImages &&
       getter.education.map(({institution, title, url, image}, indx) => 
         image &&
           (<div key={indx} className={css.card}>
@@ -26,7 +28,7 @@ export default function AreaImages({getter}){
           </div>)
       )
     }
-    { visibility &&
+    { option.isImages &&
       getter.documents.map(({title, image}, indx) => 
         image &&
           (<div key={indx} className={css.card}>
@@ -44,4 +46,5 @@ export default function AreaImages({getter}){
 
 AreaImages.propTypes = {
   getter: PropTypes.object,
+  option: PropTypes.object.isRequired,
 };

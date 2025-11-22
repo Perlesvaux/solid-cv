@@ -6,9 +6,11 @@ import TemplateMinimal from './TemplateMinimal.jsx'
 import {useState} from 'react'
 import css from './Template.module.css'
 import AreaImages from './AreaImages.jsx'
+import { useOptions } from './Lib.js'
 
 export default function Template ({getter}) {
   const [state, setState] = useState("select")
+  const {option, toggle} = useOptions()
 
   const options = [
     "Simple (eng)", "Simple (spa)", "Compact (spa)", "Minimal"
@@ -27,7 +29,7 @@ export default function Template ({getter}) {
         return <TemplateSpanishCompact getter={getter}/>
 
       case "Minimal":
-        return <TemplateMinimal getter={getter}/>
+        return <TemplateMinimal getter={getter} option={option} toggle={toggle}/>
     }
 
   }
@@ -44,7 +46,7 @@ export default function Template ({getter}) {
       </div>
 
       {templateStyle()}
-      <AreaImages getter={getter} />
+      <AreaImages getter={getter} option={option} />
     </section>
 
 

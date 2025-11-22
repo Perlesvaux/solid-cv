@@ -8,12 +8,13 @@ import email from './assets/email.svg'
 import phone from './assets/phone.svg'
 
         //<div className={getter.photo? css.nameAndTitle : css.nameAndTitleNoPhoto}>
-export default function TemplateMinimal({ getter }){
+export default function TemplateMinimal({ getter, option, toggle }){
 
-  const  [option, setOption] = useState({isPhoto:true, isEnglish:true})
+  //const  [option, setOption] = useState({isPhoto:true, isEnglish:true})
 
-  const togglePhoto = () => setOption({...option, isPhoto: !option.isPhoto})
-  const toggleEnglish = () => setOption({...option, isEnglish: !option.isEnglish})
+  const togglePhoto = () =>   toggle({type:"switch", field: "isPhoto"})
+  const toggleEnglish = () => toggle({type:"switch", field: "isEnglish"})
+  const toggleImages = () => toggle({type:"switch", field: "isImages"})
 
   const onelinerEducation = () => {
     //console.log(getter.education)
@@ -46,6 +47,7 @@ export default function TemplateMinimal({ getter }){
 
     <button className={css.switch} onClick={toggleEnglish} > {option.isEnglish ? "English" : "Español"} </button>
     <button className={css.switch} onClick={togglePhoto} > {option.isPhoto ? "Photo" : "No photo"} </button>
+    <button className={css.switch} onClick={toggleImages} > {option.isImages ? "Images" : "No Images"} </button>
 
       <div className={`${css.header} ${option.isPhoto? css.withPhoto : css.withoutPhoto}`} >
         {option.isPhoto && <img className={css.photo} src={getter.photo}/>}
@@ -148,6 +150,8 @@ export default function TemplateMinimal({ getter }){
 
 TemplateMinimal.propTypes ={
   getter: PropTypes.object.isRequired,
+  option: PropTypes.object.isRequired,
+  toggle: PropTypes.func.isRequired
 }
 
 
