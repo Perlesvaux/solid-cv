@@ -17,7 +17,11 @@ export default function AreaImages({getter}){
           (<div key={indx} className={css.card}>
             <figure>
               <img src={image}/>
-              <figcaption><a href={url}>{title} @ {institution}</a></figcaption>
+              <figcaption>{
+                url
+                ? <a href={url}>{title} @ {institution}</a>
+                : <span>{title} @ {institution}</span>
+              }</figcaption>
             </figure> 
           </div>)
       )
@@ -28,6 +32,9 @@ export default function AreaImages({getter}){
           (<div key={indx} className={css.card}>
             <figure>
               <img alt={title} src={image}/>
+              <figcaption>
+                <span>{title}</span>
+              </figcaption>
             </figure> 
           </div>)
       )

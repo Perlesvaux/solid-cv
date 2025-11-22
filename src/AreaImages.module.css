@@ -1,6 +1,7 @@
 /* Style for each card */
 .card {
   --color-primary: #2b6cb0; /* Professional blue */
+  --color-text-light: #4a5568;
   /* Make each card take up the full viewport height */
   /*height: 96vh;*/
   /* Center content vertically and horizontally */
@@ -30,10 +31,11 @@
   text-align: center;
   height: 35px;
 }
-.card a {
-  font-weight: 700;
+.card a, .card span {
+  font-weight: 500;
   text-decoration: none;
-  color: var(--color-primary);
+  font-size: 9pt;
+  color: var(--color-text-light);
 }
 
 /* Remove the page break after the last card */
