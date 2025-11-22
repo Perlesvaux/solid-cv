@@ -28,7 +28,7 @@
   .container {
     /*background-color: cyan;*/
     width: var(--portrait-w);
-    height: 15vh;
+    display: none;
     overflow-y: visible;
   }
 }
@@ -38,6 +38,7 @@
     display: none;
   }
   .container {
+    display: block;
     width: 100%;
     height: auto;
 

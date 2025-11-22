@@ -1,4 +1,4 @@
-//import { useState } from 'react'
+import { useState } from 'react'
 //import reactLogo from './assets/react.svg'
 //import viteLogo from '/vite.svg'
 //import './App.css'
@@ -23,6 +23,7 @@ import DumpPrint from './DumpPrint.jsx'
 import FieldPhoto from './FieldPhoto.jsx'
 import FieldReferences from './FieldReferences.jsx'
 import FieldDocuments from './FieldDocuments.jsx'
+import { useOptions } from './Lib.js'
 //import AreaImages from './AreaImages.jsx'
 //import TemplateSimple from './TemplateSimple.jsx'
 
@@ -31,10 +32,26 @@ import css from './App.module.css'
 
 export default function App() {
   //const [count, setCount] = useState(0)
+  const [selection, setState] = useState("select")
 
   const [state, action, blueprint] = useResume()
 
   const print = () => console.log(state)
+
+
+  const options = [
+    "Simple (eng)", "Simple (spa)", "Compact (spa)", "Minimal"
+  ]
+
+  const {option, toggle} = useOptions()
+
+  const togglePhoto = () =>   toggle({type:"switch", field: "isPhoto"})
+  const toggleEnglish = () => toggle({type:"switch", field: "isEnglish"})
+  const toggleImages = () => toggle({type:"switch", field: "isImages"})
+  const toggleEducationCaptions = () => toggle({type:"switch", field: "isEducationCaptions"})
+  const toggleDocumentCaptions = () => toggle({type:"switch", field: "isDocumentCaptions"})
+
+
 
   //return <>
   //  <AreaImages getter={state} />
@@ -95,15 +112,32 @@ export default function App() {
       </section>
 
 
-      <Template getter={state} />
+      <Template getter={state} selection={selection} option={option} />
 
 
       </div>
 
-      <section className={css.dashboard}>
-        <DumpLoader getter={state} setter={action}/>
-        <Dump getter={state} />
-        <DumpPrint/>
+      <section className={css.board}>
+        <div className={css.options}>
+          <div className={css.btns}>
+            <button className={css.switch} onClick={toggleEnglish} > {option.isEnglish ? "English" : "Español"} </button>
+            <button className={css.switch} onClick={togglePhoto} > {option.isPhoto ? "Photo" : "No photo"} </button>
+            <button className={css.switch} onClick={toggleImages} > {option.isImages ? "Images" : "No Images"} </button>
+            <button className={css.switch} onClick={toggleEducationCaptions} > {option.isEducationCaptions ? "Edu" : "No Edu"} </button>
+            <button className={css.switch} onClick={toggleDocumentCaptions} > {option.isDocumentCaptions ? "Doc" : "No Doc"} </button>
+          </div>
+          <select list="options" onChange={(e)=>setState(e.target.value)} value={selection}>
+            <option value="">-- Choose a Template! --</option>
+            {options.map(( opt, indx )=> <option key={indx} value={opt}> {opt} </option>)}
+          </select>
+
+        </div>
+
+        <div className={css.dashboard}>
+          <DumpLoader getter={state} setter={action}/>
+          <Dump getter={state} />
+          <DumpPrint/>
+        </div>
       </section>
 
     </main>
