@@ -40,7 +40,8 @@ export default function TemplateMinimal({ getter, option}){
 
   const simplerEducation = onelinerEducation()
 
-  return <section className={css.template}>
+  return <>
+    <section className={css.template}>
 
       <div className={`${css.header} ${(option.isPhoto && getter.photo)? css.withPhoto : css.withoutPhoto}`} >
         {option.isPhoto && getter.photo && <img className={css.photo} src={getter.photo}/>}
@@ -133,9 +134,10 @@ export default function TemplateMinimal({ getter, option}){
       }
     </div>
 
-    <div className={css.break}/>
 
   </section>
+    <div className={css.break}/>
+    </>
 
 }
 
