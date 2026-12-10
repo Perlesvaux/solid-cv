@@ -1,161 +1,251 @@
-import { useState } from 'react'
-//import reactLogo from './assets/react.svg'
-//import viteLogo from '/vite.svg'
-//import './App.css'
-//import ImgUpload from './ImgUpload.jsx'
-//import SillyForm from './SillyForm.jsx'
-//
-import Template from './Template.jsx'
-import {useResume} from './Lib.js'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import DesignPanel from './components/DesignPanel.jsx'
+import Editor from './components/Editor.jsx'
+import IconButton from './components/IconButton.jsx'
+import Library from './components/Library.jsx'
+import Modal from './components/Modal.jsx'
+import Preview from './components/Preview.jsx'
+import Prompt from './components/Prompt.jsx'
+import UiIcon from './components/UiIcon.jsx'
+import { useCvDocument } from './cv/useCvDocument.jsx'
+import { normalizeCv, normalizeSettings, looksLikeCv, toExport } from './data/cv.js'
+import { cvFileName, downloadJSON, readJSON } from './data/files.js'
+import { SECTION_IDS } from './data/schema.js'
+import { useWorkspace } from './data/useWorkspace.js'
+import { UI } from './i18n/ui.js'
 
-import FieldProfile from './FieldProfile.jsx'
-import FieldName from './FieldName.jsx'
-import FieldEmail from './FieldEmail.jsx'
-import FieldTitle from './FieldTitle.jsx'
-import FieldPhone from './FieldPhone.jsx'
-import FieldSkills from './FieldSkills.jsx'
-import FieldExperience from './FieldExperience.jsx'
-import FieldEducation from './FieldEducation.jsx'
-import FieldLinks from './FieldLinks.jsx'
-import Dump from './Dump.jsx'
-import DumpLoader from './DumpLoader.jsx'
-import DumpPrint from './DumpPrint.jsx'
-import FieldPhoto from './FieldPhoto.jsx'
-import FieldReferences from './FieldReferences.jsx'
-import FieldDocuments from './FieldDocuments.jsx'
-import { useOptions } from './Lib.js'
-//import AreaImages from './AreaImages.jsx'
-//import TemplateSimple from './TemplateSimple.jsx'
+const TABS = [['edit', 'tabEdit'], ['design', 'tabDesign'], ['preview', 'tabPreview']]
 
-//import './App.css'
-import css from './App.module.css'
-
-
-
-import img_on from './assets/img_on.svg'
-import img_off from './assets/img_off.svg'
-import photo_on from './assets/photo_on.svg'
-import photo_off from './assets/photo_off.svg'
-import english from './assets/english.svg'
-import spanish from './assets/spanish.svg'
-
-import edu_caption_on from './assets/edu_caption_on.svg'
-import edu_caption_off from './assets/edu_caption_off.svg'
-import doc_caption_on from './assets/doc_caption_on.svg'
-import doc_caption_off from './assets/doc_caption_off.svg'
+function useUiLanguage() {
+  const [lang, setLang] = useState(() => {
+    try {
+      return localStorage.getItem('ui-lang') === 'en' ? 'en' : 'es'
+    } catch {
+      return 'es'
+    }
+  })
+  useEffect(() => {
+    document.documentElement.lang = lang
+    try {
+      localStorage.setItem('ui-lang', lang)
+    } catch { /* private mode */ }
+  }, [lang])
+  return [lang, setLang]
+}
 
 export default function App() {
-  //const [count, setCount] = useState(0)
-  const [selection, setState] = useState("select")
+  const [lang, setLang] = useUiLanguage()
+  const t = UI[lang]
+  const cv = useWorkspace()
+  const { sheets, size, portals } = useCvDocument(cv.data, cv.settings)
+  const [tab, setTab] = useState('edit')
+  const [libraryOpen, setLibraryOpen] = useState(false)
+  const [zoom, setZoom] = useState(false)
+  const [prompt, setPrompt] = useState(null)
+  const [toast, setToast] = useState(null)
+  const fileInput = useRef(null)
 
-  const [state, action, blueprint] = useResume()
+  const notify = useCallback((message, undo) => setToast({ message, undo, id: Date.now() }), [])
 
-  const print = () => console.log(state)
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), 6000)
+    return () => clearTimeout(timer)
+  }, [toast])
 
+  // The browser proposes the document title as the PDF file name.
+  const fileName = cvFileName(cv.data.name, cv.active?.name ?? 'Solid Resume')
+  useEffect(() => {
+    let title
+    const before = () => { title = document.title; document.title = fileName }
+    const after = () => { document.title = title ?? document.title }
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => {
+      window.removeEventListener('beforeprint', before)
+      window.removeEventListener('afterprint', after)
+    }
+  }, [fileName])
 
-  const options = [
-    "Simple (eng)", "Simple (spa)", "Compact (spa)", "Minimal"
-  ]
+  // Ask before throwing away unsaved work.
+  const guard = (action) => {
+    if (!cv.dirty) return action()
+    setPrompt({ title: t.discardTitle, body: t.discardBody, confirmLabel: t.discard, danger: true, onConfirm: action })
+  }
 
-  const {option, toggle} = useOptions()
+  const askName = (title, input, onConfirm) => setPrompt({ title, input, confirmLabel: t.save, onConfirm })
 
-  const togglePhoto = () =>   toggle({type:"switch", field: "isPhoto"})
-  const toggleEnglish = () => toggle({type:"switch", field: "isEnglish"})
-  const toggleImages = () => toggle({type:"switch", field: "isImages"})
-  const toggleEducationCaptions = () => toggle({type:"switch", field: "isEducationCaptions"})
-  const toggleDocumentCaptions = () => toggle({type:"switch", field: "isDocumentCaptions"})
+  const saveAs = () => askName(t.nameTitle, cv.active ? `${cv.active.name} (${t.copyOf})` : '', async (name) => {
+    if (await cv.save(name)) notify(t.toastSaved)
+  })
 
+  const save = async () => {
+    if (!cv.active) return saveAs()
+    if (await cv.save()) notify(t.toastSaved)
+  }
 
+  // Ctrl/Cmd + S
+  const saveRef = useRef(save)
+  saveRef.current = save
+  useEffect(() => {
+    const shortcut = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        saveRef.current()
+      }
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [])
 
-  //return <>
-  //  <AreaImages getter={state} />
-  //</>
-  //console.log(state)
-  print()
+  const importFile = async (event) => {
+    const file = event.target.files[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      const json = await readJSON(file)
+      if (!looksLikeCv(json)) throw new Error('Not a CV')
+      guard(() => {
+        cv.importCv(json)
+        setLibraryOpen(false)
+        notify(t.toastImported)
+      })
+    } catch {
+      setLibraryOpen(false) // otherwise the dialog would cover the message
+      notify(t.badJson)
+    }
+  }
+  const pickFile = () => fileInput.current.click()
 
+  const exportCurrent = () => downloadJSON(toExport(cv.data, cv.settings), fileName)
+  const exportRecord = (record) => {
+    const data = normalizeCv(record.data)
+    downloadJSON(toExport(data, normalizeSettings(record.settings)), cvFileName(data.name, record.name))
+  }
+
+  const goTo = (id) => document.getElementById(`section-${id}`).scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+  const status = cv.dirty ? (cv.active ? t.unsaved : t.notSaved) : (cv.active ? t.saved : '')
+  const pageCount = `${sheets.length} ${sheets.length === 1 ? t.page : t.pages}`
+
+  if (!cv.ready) return <p className="loading">{t.loading}</p>
 
   return (
-    <main className={css.container}>
-
-      <div className={css.screen}>
-
-      <section className={css.form}>
-
-        <div className={css.field}>
-          <h2>Basic info</h2>
-          <FieldPhoto getter={state} setter={action} />
-          <FieldName getter={state} setter={action} />
-          <FieldTitle getter={state} setter={action} />
-          <FieldEmail getter={state} setter={action} />
-          <FieldPhone getter={state} setter={action} />
-          <FieldProfile getter={state} setter={action} />
-
+    <div className="app" data-tab={tab}>
+      <header className="topbar">
+        <div className="brand">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="var(--accent)" />
+            <path d="M9 6h10l5 5v15H9z" fill="#fff" />
+            <path d="M13 15h7M13 19h7M13 23h4" stroke="var(--accent)" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+          <div>
+            <h1>Solid Résumé</h1>
+            <p>{t.tagline}</p>
+          </div>
         </div>
 
-        <div className={css.field}>
-          <h2>External Links</h2>
-          <FieldLinks getter={state} setter={action} />
+        <button type="button" className="current-cv" onClick={() => setLibraryOpen(true)}>
+          <strong>{cv.active?.name ?? t.untitled}</strong>
+          <span className={cv.dirty ? 'pending' : 'ok'} role="status">{status}</span>
+        </button>
+
+        <div className="top-actions">
+          <button type="button" className="btn btn-quiet lang" onClick={() => setLang(lang === 'es' ? 'en' : 'es')} aria-label={t.switchUiLabel}>
+            <span className="long">{t.switchUi}</span><span className="short">{lang === 'es' ? 'EN' : 'ES'}</span>
+          </button>
+          <button type="button" className="btn" onClick={() => setLibraryOpen(true)} aria-label={t.myCvs}><UiIcon name="folder" /><span className="long">{t.myCvs}</span></button>
+          <button type="button" className="btn" onClick={save} aria-label={t.save}><UiIcon name="save" /><span className="long">{t.save}</span></button>
+          <button type="button" className="btn btn-primary" onClick={() => window.print()} title={t.printHint}><UiIcon name="download" />{t.savePdf}</button>
         </div>
+      </header>
 
-        <div className={css.field}>
-          <h2>Skills</h2>
-          <FieldSkills getter={state} setter={action} />
-        </div>
+      {cv.storageError && <p className="banner" role="alert">{t.dbError}</p>}
 
-        <div className={css.field}>
-          <h2>Experience</h2>
-          <FieldExperience getter={state} setter={action} />
-        </div>
+      <div className="workspace">
+        <nav className="rail" aria-label={t.tabEdit}>
+          {SECTION_IDS.map((id) => (
+            <button type="button" key={id} onClick={() => goTo(id)}>
+              {t.sections[id]}
+              {cv.data[id]?.length > 0 && <span>{cv.data[id].length}</span>}
+            </button>
+          ))}
+        </nav>
 
-        <div className={css.field}>
-          <h2>Education</h2>
-          <FieldEducation getter={state} setter={action} />
-        </div>
+        <main className="editor">
+          <div className="json-tools">
+            <button type="button" className="btn btn-small" onClick={pickFile}><UiIcon name="upload" />{t.importJson}</button>
+            <button type="button" className="btn btn-small" onClick={exportCurrent}><UiIcon name="download" />{t.exportJson}</button>
+          </div>
+          <Editor key={cv.active?.id ?? 'draft'} data={cv.data} dispatch={cv.dispatch} notify={notify} t={t} lang={lang} />
+        </main>
 
-
-        <div className={css.field}>
-          <h2>References</h2>
-          <FieldReferences getter={state} setter={action} />
-        </div>
-
-        <div className={css.field}>
-          <h2>Documents</h2>
-          <FieldDocuments getter={state} setter={action} />
-        </div>
-
-      </section>
-
-
-      <Template getter={state} selection={selection} option={option} />
-
-
+        <aside className="side">
+          <DesignPanel settings={cv.settings} setSettings={cv.setSettings} t={t} />
+          <div className="desk">
+            <div className="desk-head">
+              <span>{t.tabPreview}, {pageCount}</span>
+              <IconButton icon="expand" label={t.enlarge} onClick={() => setZoom(true)} />
+            </div>
+            <div className="desk-scroll" onClick={() => setZoom(true)}>
+              <Preview sheets={sheets} size={size} maxScale={0.55} />
+            </div>
+            <p className="desk-hint">{t.printHint}</p>
+          </div>
+        </aside>
       </div>
 
-      <section className={css.board}>
-        <div className={css.options}>
-          <div className={css.btns}>
-            <button className={css.switch} onClick={toggleEnglish} > <img src={option.isEnglish ? english : spanish}/> </button>
-            <button className={css.switch} onClick={togglePhoto} > <img src={option.isPhoto ? photo_on : photo_off}/> </button>
-            <button className={css.switch} onClick={toggleImages} > <img src={option.isImages ? img_on : img_off}/> </button>
-            <button className={css.switch} onClick={toggleEducationCaptions} > <img src={option.isEducationCaptions ? edu_caption_on : edu_caption_off}/> </button>
-            <button className={css.switch} onClick={toggleDocumentCaptions} >  <img src={option.isDocumentCaptions ? doc_caption_on : doc_caption_off}/> </button>
-          </div>
-          <select list="options" onChange={(e)=>setState(e.target.value)} value={selection}>
-            <option value="">-- Choose a Template! --</option>
-            {options.map(( opt, indx )=> <option key={indx} value={opt}> {opt} </option>)}
-          </select>
+      <nav className="tabbar">
+        {TABS.map(([id, label]) => (
+          <button type="button" key={id} aria-pressed={tab === id} onClick={() => { setTab(id); window.scrollTo(0, 0) }}>{t[label]}</button>
+        ))}
+      </nav>
 
+      <input ref={fileInput} type="file" accept="application/json,.json" className="visually-hidden" tabIndex={-1} aria-label={t.importJson} onChange={importFile} />
+
+      {libraryOpen && (
+        <Library
+          library={cv.library}
+          activeId={cv.active?.id}
+          t={t}
+          lang={lang}
+          onClose={() => setLibraryOpen(false)}
+          onNew={() => guard(() => { cv.startBlank(); setToast(null); setLibraryOpen(false) })}
+          onSaveAs={saveAs}
+          onImport={pickFile}
+          onExport={exportRecord}
+          onOpen={(record) => {
+            if (record.id === cv.active?.id && !cv.dirty) return setLibraryOpen(false)
+            guard(async () => { setToast(null); await cv.openSaved(record.id); setLibraryOpen(false) })
+          }}
+          onRename={(record) => askName(t.renameTitle, record.name, (name) => cv.rename(record.id, name))}
+          onDuplicate={(record) => cv.duplicate(record.id, `${record.name} (${t.copyOf})`)}
+          onDelete={(record) => setPrompt({
+            title: t.deleteTitle,
+            body: t.deleteBody.replace('{name}', record.name),
+            confirmLabel: t.remove,
+            danger: true,
+            onConfirm: async () => { if (await cv.remove(record.id)) notify(t.toastDeleted) },
+          })}
+        />
+      )}
+
+      {zoom && (
+        <Modal title={`${t.tabPreview}, ${pageCount}`} onClose={() => setZoom(false)} closeLabel={t.close} className="zoom">
+          <Preview sheets={sheets} size={size} maxScale={1.15} />
+        </Modal>
+      )}
+
+      {prompt && <Prompt {...prompt} t={t} onClose={() => setPrompt(null)} />}
+
+      {toast && (
+        <div className="toast" role="status" key={toast.id}>
+          {toast.message}
+          {toast.undo && <button type="button" onClick={() => { toast.undo(); setToast(null) }}>{t.undo}</button>}
         </div>
+      )}
 
-        <div className={css.dashboard}>
-          <DumpLoader getter={state} setter={action}/>
-          <Dump getter={state} />
-          <DumpPrint/>
-        </div>
-      </section>
-
-    </main>
-
+      {portals}
+    </div>
   )
-
 }

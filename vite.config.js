@@ -9,13 +9,14 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['vite.svg'], // Add your static assets
+      includeAssets: ['favicon.svg'], // Add your static assets
       devOptions:{enabled:true},
       manifest: {
         name: 'Solid Résumé',
         short_name: 'SolidResume',
-        description: 'A CV to surpass all hiring filters! Make your own Solid Résumé in minutes! ',
-        theme_color: '#2d2d2d',
+        description: 'Crea tu currículum en minutos. ¡Un CV que supera todos los filtros!',
+        lang: 'es',
+        theme_color: '#14213d',
         icons: [
             {
               "src": "favicon.png",
@@ -43,8 +44,8 @@ export default defineConfig({
       workbox: {
         runtimeCaching:[
           { urlPattern:/assets/, handler:'NetworkFirst' },
-        ]
-        //globPatterns: ['**/*.{js,css,html,png,jpg,svg}'], // Automatically cache these file types
+        ],
+        globPatterns: ['**/*.{js,css,html,png,svg,woff2}'], // cache fonts too, so it works offline
       },
 
     })
