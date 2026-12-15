@@ -46,6 +46,7 @@ export const looksLikeCv = (json) =>
 
 export function normalizeSettings(input) {
   const settings = { ...DEFAULT_SETTINGS }
+  if (input?.template === 'compact') input = { ...input, template: 'modern' } // renamed
   for (const [key, fallback] of Object.entries(DEFAULT_SETTINGS)) {
     if (typeof input?.[key] === typeof fallback) settings[key] = input[key]
   }

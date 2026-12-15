@@ -48,8 +48,8 @@ export const UI = {
     template: 'Plantilla', options: 'Más opciones',
     templates: {
       minimal: ['Mínima', 'Una columna, clara y compacta'],
-      classic: ['Clásica', 'Etiquetas a la izquierda'],
-      compact: ['Compacta', 'Resumen junto al nombre'],
+      classic: ['Clásica', 'Formal y elegante, con serifa'],
+      modern: ['Moderna', 'Limpia, con línea de tiempo'],
     },
     cvLanguage: 'Idioma del CV', paper: 'Tamaño de papel', letter: 'Carta', a4: 'A4',
     showPhoto: 'Mostrar mi foto', showImages: 'Incluir páginas de atestados',
@@ -118,8 +118,8 @@ export const UI = {
     template: 'Template', options: 'More options',
     templates: {
       minimal: ['Minimal', 'One column, clear and tight'],
-      classic: ['Classic', 'Labels on the left'],
-      compact: ['Compact', 'Summary beside your name'],
+      classic: ['Classic', 'Formal and elegant, serif type'],
+      modern: ['Modern', 'Clean, with a timeline'],
     },
     cvLanguage: 'CV language', paper: 'Paper size', letter: 'Letter', a4: 'A4',
     showPhoto: 'Show my photo', showImages: 'Include certificate pages',

@@ -37,10 +37,17 @@ export function paginate(blocks, heights, pageHeight) {
 export function usePages(blocks, pageHeight, deps) {
   const measureRef = useRef(null)
   const [pages, setPages] = useState([[]])
-  const [fontsReady, setFontsReady] = useState(false)
+  // A template's font is only downloaded when it is first used, so pages are measured again
+  // every time a font finishes loading.
+  const [fontsLoaded, setFontsLoaded] = useState(0)
 
   useLayoutEffect(() => {
-    document.fonts?.ready.then(() => setFontsReady(true))
+    const fonts = document.fonts
+    if (!fonts) return
+    const bump = () => setFontsLoaded((n) => n + 1)
+    fonts.ready.then(bump)
+    fonts.addEventListener('loadingdone', bump)
+    return () => fonts.removeEventListener('loadingdone', bump)
   }, [])
 
   useLayoutEffect(() => {
@@ -49,7 +56,7 @@ export function usePages(blocks, pageHeight, deps) {
     setPages(paginate(blocks, heights, pageHeight))
     // `blocks` is rebuilt on every render; `deps` lists what it is built from.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, pageHeight, fontsReady])
+  }, [...deps, pageHeight, fontsLoaded])
 
   return { measureRef, pages }
 }

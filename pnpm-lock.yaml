@@ -14,6 +14,15 @@ importers:
       '@fontsource-variable/instrument-sans':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/bricolage-grotesque':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource/instrument-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/source-serif-4':
+        specifier: ^5.3.2
+        version: 5.3.2
       prop-types:
         specifier: ^15.8.1
         version: 15.8.1
@@ -781,6 +790,15 @@ packages:
 
   '@fontsource-variable/instrument-sans@5.3.1':
     resolution: {integrity: sha512-wzGCv+XcXpLmEGHols6perKNHgP9yzf4Qvrr2Q7z10wb2SxAHmYJDsVzXSGhBrabKMalfFHBC0zOIL6MiGkK9A==}
+
+  '@fontsource/bricolage-grotesque@5.3.2':
+    resolution: {integrity: sha512-ia4eZsujU4HLVZ757OHCnggKmPxS2w1HBOqhen3EmSD32nzj7Wowteexg3yH4WJboK2pJhjDq8YXwVma5ao4iQ==}
+
+  '@fontsource/instrument-sans@5.3.1':
+    resolution: {integrity: sha512-7hsh0pFGn3jEAUkN5cxGUurdRQiUr/6RTdDbLMVpSk7Xj5gNnp2U81cwghtlzsb7cUJhZB5/ahVDzJhthaZcvg==}
+
+  '@fontsource/source-serif-4@5.3.2':
+    resolution: {integrity: sha512-HA1ODuOAOy/gNDqPIqzFA9R6d0zmqtpHVBnhZzDBfvWVodYSy57CD0V5hHdduZ+67YV6w10tZqJ2ngrUAwuWKQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3282,6 +3300,12 @@ snapshots:
   '@fontsource-variable/bricolage-grotesque@5.3.1': {}
 
   '@fontsource-variable/instrument-sans@5.3.1': {}
+
+  '@fontsource/bricolage-grotesque@5.3.2': {}
+
+  '@fontsource/instrument-sans@5.3.1': {}
+
+  '@fontsource/source-serif-4@5.3.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

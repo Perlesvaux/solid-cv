@@ -12,42 +12,77 @@ const filled = (list) => list.filter(hasContent)
 const lines = (value) => value.split('\n').map((line) => line.replace(/^\s*[•·*-]\s*/, '').trim()).filter(Boolean)
 const chunk = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, i * size + size))
 
-function header({ data, settings, template }) {
+// Every way of showing contact details starts from the same list.
+function contactItems({ data, words }) {
+  const items = []
+  if (data.phone) items.push({ key: 'phone', icon: 'phone', label: words.phone, text: data.phone, href: `tel:${data.phone}` })
+  if (data.email) items.push({ key: 'email', icon: 'email', label: words.email, text: data.email, href: `mailto:${data.email}` })
+  for (const { _id, site, url } of filled(data.links)) {
+    items.push({ key: _id, icon: linkIconName(site), label: site, text: url, href: url })
+  }
+  return items
+}
+
+// "https://www.site.com/" reads better as "site.com"; the link itself keeps the full address.
+const shortUrl = (text) => text.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')
+
+function header(context) {
+  const { data, settings, template } = context
   const photo = settings.showPhoto && safeImage(data.photo)
-  const about = template.header === 'summary' && data.profile.trim()
-  if (!photo && !data.name && !data.title && !about) return []
+  const items = template.contact === 'rows' ? [] : contactItems(context)
+  if (!photo && !data.name && !data.title && !items.length) return []
+
+  let contact = null
+  if (template.contact === 'line') {
+    contact = (
+      <p className="cv-contact-line">
+        {items.map((item, i) => (
+          <span key={item.key}>
+            {i > 0 && <span className="sep"> | </span>}
+            <Link url={item.href}>{shortUrl(item.text)}</Link>
+          </span>
+        ))}
+      </p>
+    )
+  } else if (items.length) {
+    // Plain spaces between the items keep them separate words when a robot reads the PDF.
+    contact = (
+      <p className="cv-contact-items">
+        {items.map((item) => (
+          <span key={item.key} className="cv-contact-item">
+            <Svg name={item.icon} />
+            <Link url={item.href}>{shortUrl(item.text)}</Link>
+          </span>
+        )).flatMap((node, i) => (i ? [' ', node] : [node]))}
+      </p>
+    )
+  }
+
   return [{
     key: 'header',
     node: (
-      <header className={`cv-header cv-header-${template.header}${photo ? ' has-photo' : ''}${about ? ' has-about' : ''}`}>
+      <header className={`cv-header cv-header-${template.header}${photo ? ' has-photo' : ''}`}>
         {photo && <img className="cv-photo" src={photo} alt="" />}
         <div className="cv-identity">
           <h1>{data.name}</h1>
           {data.title && <p className="cv-role">{data.title}</p>}
         </div>
-        {about && <p className="cv-about">{data.profile}</p>}
+        {contact}
       </header>
     ),
   }]
 }
 
-// A label/value line, shared by contact details and links.
-const contactRow = (template, key, icon, label, value) => ({
+// A label/value line (the Minimal template's "Contact" section).
+const contactRow = (key, icon, label, value) => ({
   key,
-  node: template.rows === 'inline'
-    ? <p className="cv-row cv-icon-line"><Svg name={icon} /><span>{label}: {value}</span></p>
-    : <div className="cv-row cv-columns"><p className="cv-icon-line"><Svg name={icon} /><span>{label}</span></p><p>{value}</p></div>,
+  node: <p className="cv-row cv-icon-line"><Svg name={icon} /><span>{label}: {value}</span></p>,
 })
 
 const SECTIONS = {
-  contact({ data, template, words }) {
-    const rows = []
-    if (data.phone) rows.push(contactRow(template, 'phone', 'phone', words.phone, <Link url={`tel:${data.phone}`}>{data.phone}</Link>))
-    if (data.email) rows.push(contactRow(template, 'email', 'email', words.email, <Link url={`mailto:${data.email}`}>{data.email}</Link>))
-    for (const { _id, site, url } of filled(data.links)) {
-      rows.push(contactRow(template, _id, linkIconName(site), site, <Link url={url}>{url}</Link>))
-    }
-    return rows
+  contact(context) {
+    return contactItems(context).map(({ key, icon, label, text, href }) =>
+      contactRow(key, icon, label, <Link url={href}>{text}</Link>))
   },
 
   summary({ data }) {
@@ -57,46 +92,72 @@ const SECTIONS = {
     }))
   },
 
-  skills({ data }) {
-    return data.skills.filter((s) => s.skill.trim()).map(({ _id, icon, skill }) => ({
+  skills({ data, template }) {
+    const skills = data.skills.filter((s) => s.skill.trim())
+    if (!skills.length) return []
+    if (template.skills === 'inline') {
+      return [{ key: 'skills', node: <p className="cv-skills-inline">{skills.map((s) => s.skill.trim()).join(', ')}</p> }]
+    }
+    if (template.skills === 'chips') {
+      return [{
+        key: 'skills',
+        node: (
+          <p className="cv-chips">
+            {skills.map(({ _id, icon, skill }) => <span key={_id} className="cv-chip"><Svg name={icon} />{skill}</span>)
+              .flatMap((node, i) => (i ? [' ', node] : [node]))}
+          </p>
+        ),
+      }]
+    }
+    return skills.map(({ _id, icon, skill }) => ({
       key: _id,
       node: <p className="cv-skill cv-icon-line"><Svg name={icon} /><span>{skill}</span></p>,
     }))
   },
 
   experience({ data, template }) {
+    const split = template.experience === 'split'
     return filled(data.experience).flatMap(({ _id, what, where, when, desc }) => {
       const duties = lines(desc)
-      if (template.rows === 'columns') {
-        return [{
-          key: _id,
-          node: (
-            <div className="cv-row cv-columns cv-job">
-              <div><p>{when}</p><p><strong>{where}</strong></p><p><i>{what}</i></p></div>
-              <div>{duties.map((duty, i) => <p key={i}>{duty}</p>)}</div>
-            </div>
-          ),
-        }]
+      let head
+      if (split) {
+        // title on the left, dates on the right; the reading order stays title, company, dates
+        head = (
+          <div className="cv-job-head">
+            <span className="cv-job-title">
+              {what && <strong>{what}</strong>}
+              {what && where && <span className="sep">{template.sep}</span>}
+              {where && <span className="cv-company">{where}</span>}
+            </span>
+            {when && <span className="cv-when">{when}</span>}
+          </div>
+        )
+      } else {
+        const parts = [what && <strong key="what">{what}</strong>, where && <i key="where">{where}</i>, when && <span key="when">{when}</span>]
+        head = <p className="cv-job-head">{parts.filter(Boolean).flatMap((part, i) => (i ? [template.sep, part] : [part]))}</p>
       }
-      const head = [what && <strong key="what">{what}</strong>, where && <i key="where">{where}</i>, when && <span key="when">{when}</span>]
-        .filter(Boolean)
-        .flatMap((part, i) => (i ? [' | ', part] : [part]))
       return [
-        { key: _id, keepNext: duties.length > 0, node: <p className="cv-job-head">{head}</p> },
-        ...duties.map((duty, i) => ({
-          key: `${_id}-${i}`,
-          node: <p className={`cv-bullet${i === duties.length - 1 ? ' cv-row' : ''}`}>{duty}</p>,
-        })),
+        { key: _id, keepNext: duties.length > 0, node: head },
+        ...duties.map((duty, i) => {
+          const last = i === duties.length - 1
+          return { key: `${_id}-${i}`, node: <p className={`cv-bullet${last ? ' last' : ''}${last && !split ? ' cv-row' : ''}`}>{duty}</p> }
+        }),
       ]
     })
   },
 
   education({ data, template }) {
     const entries = filled(data.education).filter((e) => e.institution || e.title)
-    if (template.rows === 'columns') {
+    if (template.education === 'lines') {
       return entries.map(({ _id, institution, title, url }) => ({
         key: _id,
-        node: <div className="cv-row cv-columns"><p>{institution}</p><p><Link url={url}>{title}</Link></p></div>,
+        node: (
+          <p className="cv-edu">
+            {title && <strong><Link url={url}>{title}</Link></strong>}
+            {title && institution && <span className="sep">{template.sep}</span>}
+            {institution && <span className="cv-institution">{institution}</span>}
+          </p>
+        ),
       }))
     }
     // One line per institution, listing everything obtained there.
