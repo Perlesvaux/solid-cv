@@ -172,9 +172,8 @@ const SECTIONS = {
       }))
     }
 
-    // "degree, degree · Institution" (one line per institution) or one line per entry.
-    const lines = template.education === 'lines' ? entries.map((e) => [e.institution, [e]]) : groups
-    return lines.map(([institution, items]) => {
+    // "degree, degree · Institution", one block per institution.
+    return groups.map(([institution, items]) => {
       const titled = items.filter((item) => item.title)
       return {
         key: items[0]._id,

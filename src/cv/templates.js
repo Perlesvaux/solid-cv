@@ -22,7 +22,7 @@ export const TEMPLATES = {
     contact: 'line',      // phone | e-mail | links, one line under the name
     skills: 'lines',      // one per line (it lives in a narrow column)
     experience: 'split',  // role, company ........ dates
-    education: 'lines',   // every entry on its own
+    education: 'byInstitution', // degrees, then the institution
     refsPerRow: 1,
     sep: ', ',
     // Two columns under the masthead. The main column is listed first so that a parser
