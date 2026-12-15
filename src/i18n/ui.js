@@ -48,7 +48,7 @@ export const UI = {
     template: 'Plantilla', options: 'Más opciones',
     templates: {
       minimal: ['Mínima', 'Una columna, clara y compacta'],
-      classic: ['Clásica', 'Formal y elegante, con serifa'],
+      classic: ['Clásica', 'Dos columnas, formal y elegante'],
       modern: ['Moderna', 'Limpia, con línea de tiempo'],
     },
     cvLanguage: 'Idioma del CV', paper: 'Tamaño de papel', letter: 'Carta', a4: 'A4',
@@ -118,7 +118,7 @@ export const UI = {
     template: 'Template', options: 'More options',
     templates: {
       minimal: ['Minimal', 'One column, clear and tight'],
-      classic: ['Classic', 'Formal and elegant, serif type'],
+      classic: ['Classic', 'Two columns, formal and elegant'],
       modern: ['Modern', 'Clean, with a timeline'],
     },
     cvLanguage: 'CV language', paper: 'Paper size', letter: 'Letter', a4: 'A4',

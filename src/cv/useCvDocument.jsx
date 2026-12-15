@@ -12,7 +12,7 @@ const SAFETY_MM = 0.4
 // Builds the finished pages once; the preview, the zoom view and the printer all reuse them.
 export function useCvDocument(data, settings) {
   const paper = PAPERS[settings.paper]
-  const margin = TEMPLATES[settings.template].margin
+  const { margin, columns } = TEMPLATES[settings.template]
   const size = { width: paper.width, height: paper.height - SAFETY_MM }
   const blocks = useMemo(() => buildBlocks(data, settings), [data, settings])
   const attachments = useMemo(() => buildAttachments(data, settings), [data, settings])
@@ -25,15 +25,27 @@ export function useCvDocument(data, settings) {
   const textSheets = pages
     .map((page) => page.filter(({ index }) => blocks[index]))
     .filter((page) => page.length)
-    .map((page, n) => (
-      <div key={`p${n}`} className={className} style={style} lang={settings.lang}>
-        {page.map(({ index, zoom }) => (
-          <div key={blocks[index].key} className="cv-block" style={zoom < 1 ? { zoom } : undefined}>
-            {blocks[index].node}
-          </div>
-        ))}
-      </div>
-    ))
+    .map((page, n) => {
+      const render = ({ index, zoom }) => (
+        <div key={blocks[index].key} className="cv-block" style={zoom < 1 ? { zoom } : undefined}>
+          {blocks[index].node}
+        </div>
+      )
+      return (
+        <div key={`p${n}`} className={className} style={style} lang={settings.lang}>
+          {page.filter(({ index }) => !blocks[index].col).map(render)}
+          {columns && (
+            <div className="cv-cols">
+              {Object.keys(columns).map((col) => (
+                <div key={col} className={`cv-col cv-col-${col}`}>
+                  {page.filter(({ index }) => blocks[index].col === col).map(render)}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )
+    })
 
   const imageSheets = attachments.map(({ key, image, caption, alt }) => (
     <div key={key} className={`${className} sheet-image`} style={style}>
@@ -50,7 +62,9 @@ export function useCvDocument(data, settings) {
   const measurer = createPortal(
     <div className="cv-measure" aria-hidden="true" inert="">
       <div ref={measureRef} className={`cv cv-${settings.template}`} style={{ width: `${size.width - margin * 2}mm` }} lang={settings.lang}>
-        {blocks.map((block) => <div key={block.key} className="cv-block">{block.node}</div>)}
+        {blocks.map((block) => (
+          <div key={block.key} className={`cv-block${block.col ? ` cv-measure-${block.col}` : ''}`}>{block.node}</div>
+        ))}
       </div>
     </div>,
     document.body,

@@ -180,9 +180,11 @@ button:disabled { cursor: default; opacity: 0.35; }
 .mini i { height: 3px; border-radius: 2px; background: #b9c0d0; }
 .mini i:first-child { height: 5px; background: var(--a); }
 .mini-minimal i:first-child { width: 60%; justify-self: center; }
-.mini-classic { --a: #6b1d2e; }
-.mini-classic i:first-child { width: 70%; justify-self: center; height: 4px; }
-.mini-classic i:nth-child(2) { height: 2px; background: var(--a); margin-bottom: 1px; }
+.mini-classic { --a: #6b1d2e; grid-template-columns: 38% 1fr; column-gap: 3px; }
+.mini-classic i:first-child { grid-column: 1 / -1; width: 70%; justify-self: center; height: 4px; }
+.mini-classic i:nth-child(2) { grid-column: 1 / -1; height: 2px; background: var(--a); margin-bottom: 1px; }
+.mini-classic i:nth-child(n + 3) { height: 20px; background: #d9dde7; }
+.mini-classic i:nth-child(3) { background: #e8d9dc; }
 .mini-modern { --a: #0b7a80; }
 .mini-modern i:first-child { width: 55%; height: 6px; }
 .mini-modern i:nth-child(2) { width: 80%; background: #cfe3e5; }

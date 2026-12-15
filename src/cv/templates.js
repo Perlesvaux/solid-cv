@@ -12,6 +12,7 @@ export const TEMPLATES = {
     skills: 'list',       // one per line, with icon
     experience: 'pipes',  // "role | company | years", then bullets
     education: 'grouped', // "Institution: degree, degree."
+    refsPerRow: 3,
     sep: ' | ',
     sections: ['contact', 'summary', 'skills', 'experience', 'education', 'references'],
   },
@@ -19,11 +20,14 @@ export const TEMPLATES = {
     margin: 13,
     header: 'masthead',   // centered name, formal double rule
     contact: 'line',      // phone | e-mail | links, one line under the name
-    skills: 'inline',     // a single comma-separated paragraph
+    skills: 'lines',      // one per line (it lives in a narrow column)
     experience: 'split',  // role, company ........ dates
-    education: 'lines',
+    education: 'lines',   // every entry on its own
+    refsPerRow: 1,
     sep: ', ',
-    sections: ['summary', 'experience', 'education', 'skills', 'references'],
+    // Two columns under the masthead. The main column is listed first so that a parser
+    // reads the same order as in a single-column CV; the side column is drawn on the left.
+    columns: { main: ['summary', 'experience'], side: ['education', 'skills', 'references'] },
   },
   modern: {
     margin: 11,
@@ -31,7 +35,8 @@ export const TEMPLATES = {
     contact: 'items',     // icon + text, wrapping
     skills: 'chips',
     experience: 'split',  // with a timeline
-    education: 'lines',
+    education: 'byInstitution', // "degree, degree · Institution"
+    refsPerRow: 3,
     sep: ' · ',
     sections: ['summary', 'experience', 'skills', 'education', 'references'],
   },

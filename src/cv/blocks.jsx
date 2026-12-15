@@ -10,6 +10,10 @@ import { safeImage } from '../data/files.js'
 
 const filled = (list) => list.filter(hasContent)
 const lines = (value) => value.split('\n').map((line) => line.replace(/^\s*[•·*-]\s*/, '').trim()).filter(Boolean)
+// Entries that share an institution are listed together, in order of first appearance.
+const groupByInstitution = (entries) => Map.groupBy
+  ? Map.groupBy(entries, (e) => e.institution)
+  : entries.reduce((map, e) => map.set(e.institution, [...(map.get(e.institution) ?? []), e]), new Map())
 const chunk = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, i * size + size))
 
 // Every way of showing contact details starts from the same list.
@@ -98,6 +102,9 @@ const SECTIONS = {
     if (template.skills === 'inline') {
       return [{ key: 'skills', node: <p className="cv-skills-inline">{skills.map((s) => s.skill.trim()).join(', ')}</p> }]
     }
+    if (template.skills === 'lines') {
+      return skills.map(({ _id, skill }) => ({ key: _id, node: <p className="cv-skill-line">{skill}</p> }))
+    }
     if (template.skills === 'chips') {
       return [{
         key: 'skills',
@@ -148,37 +155,48 @@ const SECTIONS = {
 
   education({ data, template }) {
     const entries = filled(data.education).filter((e) => e.institution || e.title)
-    if (template.education === 'lines') {
-      return entries.map(({ _id, institution, title, url }) => ({
-        key: _id,
+    const groups = [...groupByInstitution(entries)]
+
+    if (template.education === 'grouped') {
+      // "Institution: degree, degree."
+      return groups.map(([institution, items]) => ({
+        key: items[0]._id,
         node: (
-          <p className="cv-edu">
-            {title && <strong><Link url={url}>{title}</Link></strong>}
-            {title && institution && <span className="sep">{template.sep}</span>}
-            {institution && <span className="cv-institution">{institution}</span>}
+          <p className="cv-row">
+            {institution && `${institution}: `}
+            {items.map(({ _id, title, url }, i) => (
+              <span key={_id}><Link url={url}>{title}</Link>{i === items.length - 1 ? '.' : ', '}</span>
+            ))}
           </p>
         ),
       }))
     }
-    // One line per institution, listing everything obtained there.
-    const grouped = Map.groupBy
-      ? Map.groupBy(entries, (e) => e.institution)
-      : entries.reduce((map, e) => map.set(e.institution, [...(map.get(e.institution) ?? []), e]), new Map())
-    return [...grouped].map(([institution, items]) => ({
-      key: items[0]._id,
-      node: (
-        <p className="cv-row">
-          {institution && `${institution}: `}
-          {items.map(({ _id, title, url }, i) => (
-            <span key={_id}><Link url={url}>{title}</Link>{i === items.length - 1 ? '.' : ', '}</span>
-          ))}
-        </p>
-      ),
-    }))
+
+    // "degree, degree · Institution" (one line per institution) or one line per entry.
+    const lines = template.education === 'lines' ? entries.map((e) => [e.institution, [e]]) : groups
+    return lines.map(([institution, items]) => {
+      const titled = items.filter((item) => item.title)
+      return {
+        key: items[0]._id,
+        node: (
+          <p className="cv-edu">
+            {titled.length > 0 && (
+              <strong>
+                {titled.map(({ _id, title, url }, i) => (
+                  <span key={_id}><Link url={url}>{title}</Link>{i < titled.length - 1 && ', '}</span>
+                ))}
+              </strong>
+            )}
+            {titled.length > 0 && institution && <span className="sep">{template.sep}</span>}
+            {institution && <span className="cv-institution">{institution}</span>}
+          </p>
+        ),
+      }
+    })
   },
 
-  references({ data }) {
-    return chunk(filled(data.references), 3).map((row) => ({
+  references({ data, template }) {
+    return chunk(filled(data.references), template.refsPerRow).map((row) => ({
       key: row[0]._id,
       node: (
         <div className="cv-references">
@@ -196,14 +214,18 @@ export function buildBlocks(data, settings) {
   const words = CV_TEXT[settings.lang]
   const context = { data, settings, template, words }
 
-  return [
-    ...header(context),
-    ...template.sections.flatMap((id) => {
-      const body = SECTIONS[id](context)
-      if (!body.length) return []
-      return [{ key: `h-${id}`, keepNext: true, node: <h2>{words[id]}</h2> }, ...body]
-    }),
-  ]
+  const section = (id, col) => {
+    const body = SECTIONS[id](context)
+    if (!body.length) return []
+    return [{ key: `h-${id}`, keepNext: true, node: <h2>{words[id]}</h2> }, ...body].map((block) => ({ ...block, col }))
+  }
+
+  // Blocks without a column (the header) span the page; the others are dealt into columns.
+  const { columns } = template
+  const body = columns
+    ? Object.entries(columns).flatMap(([col, ids]) => ids.flatMap((id) => section(id, col)))
+    : template.sections.flatMap((id) => section(id))
+  return [...header(context), ...body]
 }
 
 // Scanned certificates and documents: one page each.
